@@ -57,6 +57,12 @@ func (c *Client) Restore(home, id string, force bool) ([]string, string, error) 
 			}
 			done = append(done, dst)
 		}
+		// アプリがもう新しい会話を始めていたら、そちらへつなぐ
+		spliced, err := spliceDerived(dir, ext, filepath.Join(dir, ext+".jsonl"))
+		done = append(done, spliced...)
+		if err != nil {
+			return done, "", err
+		}
 		return done, fmt.Sprintf("cd %s && claude --resume %s", conv.Cwd, ext), nil
 	case codex.Tool:
 		for _, rel := range picked {
